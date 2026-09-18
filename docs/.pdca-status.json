@@ -1,0 +1,167 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-08-14T14:00:15.903Z",
+  "activeFeatures": [
+    "2022CU-kr0-mcp",
+    "scripts"
+  ],
+  "primaryFeature": "2022CU-kr0-mcp",
+  "features": {
+    "2022CU-kr0-mcp": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-08-14T13:52:44.334Z",
+        "lastUpdated": "2026-08-14T14:00:15.902Z"
+      }
+    },
+    "scripts": {
+      "phase": "do",
+      "phaseNumber": 3,
+      "matchRate": null,
+      "iterationCount": 0,
+      "requirements": [],
+      "documents": {},
+      "timestamps": {
+        "started": "2026-08-14T14:00:02.272Z",
+        "lastUpdated": "2026-08-14T14:00:02.272Z"
+      }
+    }
+  },
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-08-14T13:45:09.068Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-08-14T14:00:15.903Z"
+  },
+  "history": [
+    {
+      "timestamp": "2026-08-14T13:52:44.334Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:52:59.298Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:53:24.384Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:53:35.968Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:53:47.177Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:54:03.676Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:54:41.757Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:55:01.872Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:55:25.370Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:55:44.091Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:55:55.397Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:56:50.479Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:57:46.439Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:58:12.779Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:59:02.801Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:59:12.238Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T13:59:18.393Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T14:00:02.272Z",
+      "feature": "scripts",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T14:00:09.907Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    },
+    {
+      "timestamp": "2026-08-14T14:00:15.902Z",
+      "feature": "2022CU-kr0-mcp",
+      "phase": "do",
+      "action": "updated"
+    }
+  ]
+}
