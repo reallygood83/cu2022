@@ -108,6 +108,15 @@ pass("elementary_builder_normalizes_code_escape", builderRun.status === 0 && bui
 const builderKorean = builderData.standards.find((standard) => standard.code === "4국01-03");
 pass("elementary_builder_restores_official_text", builderKorean?.text === officialKoreanText, JSON.stringify({ code: "4국01-03", text: builderKorean?.text ?? null }));
 rmSync(buildFixture, { recursive: true, force: true });
+const repairFixture = mkdtempSync(join(tmpdir(), "cu2022-repair-index-"));
+const repairDataDir = join(repairFixture, "data");
+mkdirSync(repairDataDir, { recursive: true });
+const completeClause = "고객 응대 과정에서 확보된 다양한 정보를 마케팅과 판매 관리 관련 부서에 제공할 수 있게 문서화하도록 한다.";
+writeFileSync(join(repairDataDir, "standards.json"), JSON.stringify({ meta: { version: "1.1.1" }, standards: [{ code: "전실 04-04-05", text: completeClause + " 이 과정을 통해 커뮤니케이션을 위한 문서화 기술과 클레임 유형", schoolLevel: "high", subject: "전문교과", sourceFile: "fixture.md" }] }));
+const repairRun = spawnSync(process.execPath, [join(root, "scripts/repair-index.mjs")], { cwd: repairFixture, encoding: "utf8" });
+const repairedText = JSON.parse(readFileSync(join(repairDataDir, "standards.json"), "utf8")).standards[0]?.text ?? null;
+pass("repair_index_preserves_complete_clause", repairRun.status === 0 && repairedText === completeClause, JSON.stringify({ status: repairRun.status, text: repairedText }));
+rmSync(repairFixture, { recursive: true, force: true });
 const officialElementaryStandards = [
   { code: "4국01-03", text: officialKoreanText, source: "2022-33 Annex 5 PDF p.26" },
   { code: "4국04-04", text: "글과 담화에 쓰인 높임 표현과 지시⋅접속 표현을 이해하고 상황에 맞게 표현한다.", source: "2022-33 Annex 5 PDF p.32" },
