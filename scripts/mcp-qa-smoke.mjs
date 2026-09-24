@@ -133,6 +133,9 @@ const officialElementaryStandards = [
   { code: "6사04-02", text: "역사 기록이나 유적과 유물에 나타난 고대 사람들의 생각과 생활을 추론한다.", source: "2022-33 Annex 7 PDF p.37" },
   { code: "4과06-03", text: "밀물과 썰물의 차이를 알고, 갯벌의 가치와 보전의 필요성을 설득⋅홍보할 수 있다.", source: "2022-33 Annex 9 PDF p.23" },
   { code: "6도04-02", text: "지속가능한 삶의 의미를 탐구하고 미래 세대에 대한 책임을 강화하여 자연의 다양성을 존중하고 생산성을 유지할 수 있는 미래를 위한 실천 방안을 찾는다.", source: "2022-33 Annex 6 PDF p.20" },
+  { code: "4음02-05", text: "우리 지역의 음악 국가유산을 찾아 듣고 국악을 즐기는 태도를 갖는다.", source: "2024-3 Annex 12 PDF p.16" },
+  { code: "6음02-05", text: "우리나라 음악 국가유산을 찾아 듣고 국악의 가치를 인식한다.", source: "2024-3 Annex 12 PDF p.20" },
+  { code: "6실04-06", text: "로봇의 융합 기술을 이해하고, 간단한 로봇을 만들어 코딩과 프로그램을 적용하여 동작시키는 체험을 통해 융합 기술의 가치를 인식하다.", source: "2022-33 Annex 10 current re-post 10004244 PDF p.22; ending review" },
 ];
 const officialResults = [];
 for (const expected of officialElementaryStandards) {
@@ -151,7 +154,7 @@ const officialMismatches = officialResults.filter(
   (r) => !r.found || r.actualCode !== r.code || !r.textMatches || r.flaggedTruncated,
 );
 pass(
-  "verified_2022_33_elementary_records",
+  "verified_current_elementary_source_rows",
   officialMismatches.length === 0,
   JSON.stringify(officialMismatches),
 );
