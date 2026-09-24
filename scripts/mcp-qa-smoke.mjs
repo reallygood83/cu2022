@@ -75,6 +75,8 @@ pass("citationRule", !!search.data.citationRule);
 const code = search.data.results?.[0]?.code || "6수01-06";
 const got = await call("curriculum_get", { code });
 pass("get_found", got.data.found === true, code);
+const englishLookup = await call("curriculum_get", { code: "4영01-01" });
+pass("elementary_english_exact_code_lookup", englishLookup.data.found === true && englishLookup.data.standard?.code === "4영01-01", JSON.stringify({ found: englishLookup.data.found, code: englishLookup.data.standard?.code ?? null }));
 
 const pack = await call("lesson_pack", {
   query: "5학년 분수, 부진 포함 45분",
