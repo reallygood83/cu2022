@@ -103,6 +103,35 @@ const builderData = JSON.parse(readFileSync(join(buildRoot, "data", "standards.j
 const builderCode = builderData.standards?.[0]?.code ?? null;
 pass("elementary_builder_normalizes_code_escape", builderRun.status === 0 && builderCode === "4영01-01", JSON.stringify({ status: builderRun.status, code: builderCode }));
 rmSync(buildFixture, { recursive: true, force: true });
+const officialElementaryStandards = [
+  { code: "4국01-03", text: "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다.", source: "2022-33 Annex 5 PDF p.26" },
+  { code: "4국04-04", text: "글과 담화에 쓰인 높임 표현과 지시⋅접속 표현을 이해하고 상황에 맞게 표현한다.", source: "2022-33 Annex 5 PDF p.32" },
+  { code: "4사07-02", text: "생산과 소비 활동을 파악하고, 인적⋅물적 교류의 사례를 통해 각 지역 및 사람들이 상호의존 관계를 맺고 있음을 탐색한다.", source: "2022-33 Annex 7 PDF p.31" },
+  { code: "6사04-02", text: "역사 기록이나 유적과 유물에 나타난 고대 사람들의 생각과 생활을 추론한다.", source: "2022-33 Annex 7 PDF p.37" },
+  { code: "4과06-03", text: "밀물과 썰물의 차이를 알고, 갯벌의 가치와 보전의 필요성을 설득⋅홍보할 수 있다.", source: "2022-33 Annex 9 PDF p.23" },
+  { code: "6도04-02", text: "지속가능한 삶의 의미를 탐구하고 미래 세대에 대한 책임을 강화하여 자연의 다양성을 존중하고 생산성을 유지할 수 있는 미래를 위한 실천 방안을 찾는다.", source: "2022-33 Annex 6 PDF p.20" },
+];
+const officialResults = [];
+for (const expected of officialElementaryStandards) {
+  const actual = await call("curriculum_get", { code: expected.code });
+  officialResults.push({
+    code: expected.code,
+    source: expected.source,
+    found: actual.data.found === true,
+    actualCode: actual.data.standard?.code ?? null,
+    textMatches: actual.data.standard?.text === expected.text,
+    flaggedTruncated: actual.data.standard?.quality === "truncated_suspect",
+    actualText: actual.data.standard?.text ?? null,
+  });
+}
+const officialMismatches = officialResults.filter(
+  (r) => !r.found || r.actualCode !== r.code || !r.textMatches || r.flaggedTruncated,
+);
+pass(
+  "verified_2022_33_elementary_records",
+  officialMismatches.length === 0,
+  JSON.stringify(officialMismatches),
+);
 
 const pack = await call("lesson_pack", {
   query: "5학년 분수, 부진 포함 45분",
