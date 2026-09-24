@@ -73,7 +73,7 @@ function parseElementary(file) {
     if (!m) m = line.match(/^\s*\*\s+\\?\[([^\]]+)\\?\]\s*(.+)/);
     if (m) {
       add({
-        code: m[1].trim(),
+        code: m[1].trim().replace(/\\+$/, ""),
         text: cleanText(m[2]),
         schoolLevel: "elementary",
         subject,

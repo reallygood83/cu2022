@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-09-18T12:47:46.852Z",
+  "generatedAt": "2026-09-24T13:36:45.075Z",
   "version": "1.1.1",
   "score": 1,
   "pass": true,
-  "passed": 15,
-  "total": 15,
+  "passed": 17,
+  "total": 17,
   "checks": [
     {
       "name": "tool_count_11",
@@ -40,6 +40,16 @@
       "name": "get_found",
       "pass": true,
       "detail": "6수01-06"
+    },
+    {
+      "name": "elementary_english_exact_code_lookup",
+      "pass": true,
+      "detail": "{\"found\":true,\"code\":\"4영01-01\"}"
+    },
+    {
+      "name": "elementary_builder_normalizes_code_escape",
+      "pass": true,
+      "detail": "{\"status\":0,\"code\":\"4영01-01\"}"
     },
     {
       "name": "pack_standards",
