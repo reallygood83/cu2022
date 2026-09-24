@@ -112,10 +112,19 @@ const repairFixture = mkdtempSync(join(tmpdir(), "cu2022-repair-index-"));
 const repairDataDir = join(repairFixture, "data");
 mkdirSync(repairDataDir, { recursive: true });
 const completeClause = "고객 응대 과정에서 확보된 다양한 정보를 마케팅과 판매 관리 관련 부서에 제공할 수 있게 문서화하도록 한다.";
-writeFileSync(join(repairDataDir, "standards.json"), JSON.stringify({ meta: { version: "1.1.1" }, standards: [{ code: "전실 04-04-05", text: completeClause + " 이 과정을 통해 커뮤니케이션을 위한 문서화 기술과 클레임 유형", schoolLevel: "high", subject: "전문교과", sourceFile: "fixture.md" }] }));
+const unmarkedSourceText = completeClause + " 이 과정을 통해 커뮤니케이션을 위한 문서화 기술과 클레임 유형";
+const unpunctuatedFragment = "이 성취기준은 학습자가 다양한 미디어를 활용하여 미디어에서 다루는 다";
+const repairStandards = [
+  { code: "전실 04-04-05", text: unmarkedSourceText, schoolLevel: "high", subject: "전문교과", sourceFile: "fixture.md" },
+  { code: "12미영01-04", text: unpunctuatedFragment, schoolLevel: "high", subject: "영어", sourceFile: "fixture.md", quality: "truncated_suspect" },
+];
+writeFileSync(join(repairDataDir, "standards.json"), JSON.stringify({ meta: { version: "1.1.1" }, standards: repairStandards }));
 const repairRun = spawnSync(process.execPath, [join(root, "scripts/repair-index.mjs")], { cwd: repairFixture, encoding: "utf8" });
-const repairedText = JSON.parse(readFileSync(join(repairDataDir, "standards.json"), "utf8")).standards[0]?.text ?? null;
-pass("repair_index_preserves_complete_clause", repairRun.status === 0 && repairedText === completeClause, JSON.stringify({ status: repairRun.status, text: repairedText }));
+const repairedStandards = JSON.parse(readFileSync(join(repairDataDir, "standards.json"), "utf8")).standards;
+const repairedText = repairedStandards[0]?.text ?? null;
+const repairedFragment = repairedStandards[1]?.text ?? null;
+pass("repair_index_preserves_unmarked_source", repairRun.status === 0 && repairedText === unmarkedSourceText, JSON.stringify({ status: repairRun.status, text: repairedText }));
+pass("repair_index_keeps_suspect_fragment", repairRun.status === 0 && repairedFragment === unpunctuatedFragment && repairedStandards[1]?.quality === "truncated_suspect", JSON.stringify({ status: repairRun.status, text: repairedFragment, quality: repairedStandards[1]?.quality ?? null }));
 rmSync(repairFixture, { recursive: true, force: true });
 const officialElementaryStandards = [
   { code: "4국01-03", text: officialKoreanText, source: "2022-33 Annex 5 PDF p.26" },
