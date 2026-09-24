@@ -5,7 +5,9 @@
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -77,6 +79,30 @@ const got = await call("curriculum_get", { code });
 pass("get_found", got.data.found === true, code);
 const englishLookup = await call("curriculum_get", { code: "4영01-01" });
 pass("elementary_english_exact_code_lookup", englishLookup.data.found === true && englishLookup.data.standard?.code === "4영01-01", JSON.stringify({ found: englishLookup.data.found, code: englishLookup.data.standard?.code ?? null }));
+const buildFixture = mkdtempSync(join(tmpdir(), "cu2022-build-index-"));
+const sourceRoot = join(buildFixture, "source");
+const buildRoot = join(buildFixture, "output");
+const elementaryDir = join(sourceRoot, "초등교육과정");
+mkdirSync(elementaryDir, { recursive: true });
+mkdirSync(buildRoot, { recursive: true });
+const codeEscape = String.fromCharCode(92);
+writeFileSync(
+  join(elementaryDir, "2022 개정 교육과정 초등학교 성취기준 .md"),
+  [
+    "초등학교 성취기준 (영어)",
+    "### **초등학교 3~4학년**",
+    "* **" + codeEscape + "[4영01-01" + codeEscape + codeEscape + "]** 알파벳과 쉽고 간단한 단어의 소리를 듣고 식별한다.",
+  ].join("\n"),
+);
+const builderRun = spawnSync(process.execPath, [join(root, "scripts/build-index.mjs")], {
+  cwd: buildRoot,
+  env: { ...process.env, CU2022_SOURCE_ROOT: sourceRoot, CU2022_INCLUDE_PRO: "0" },
+  encoding: "utf8",
+});
+const builderData = JSON.parse(readFileSync(join(buildRoot, "data", "standards.json"), "utf8"));
+const builderCode = builderData.standards?.[0]?.code ?? null;
+pass("elementary_builder_normalizes_code_escape", builderRun.status === 0 && builderCode === "4영01-01", JSON.stringify({ status: builderRun.status, code: builderCode }));
+rmSync(buildFixture, { recursive: true, force: true });
 
 const pack = await call("lesson_pack", {
   query: "5학년 분수, 부진 포함 45분",
