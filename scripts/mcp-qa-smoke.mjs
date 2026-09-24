@@ -79,6 +79,7 @@ const got = await call("curriculum_get", { code });
 pass("get_found", got.data.found === true, code);
 const englishLookup = await call("curriculum_get", { code: "4영01-01" });
 pass("elementary_english_exact_code_lookup", englishLookup.data.found === true && englishLookup.data.standard?.code === "4영01-01", JSON.stringify({ found: englishLookup.data.found, code: englishLookup.data.standard?.code ?? null }));
+const officialKoreanText = "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다.";
 const buildFixture = mkdtempSync(join(tmpdir(), "cu2022-build-index-"));
 const sourceRoot = join(buildFixture, "source");
 const buildRoot = join(buildFixture, "output");
@@ -92,6 +93,8 @@ writeFileSync(
     "초등학교 성취기준 (영어)",
     "### **초등학교 3~4학년**",
     "* **" + codeEscape + "[4영01-01" + codeEscape + codeEscape + "]** 알파벳과 쉽고 간단한 단어의 소리를 듣고 식별한다.",
+    "초등학교 성취기준 (국어)",
+    "* **" + codeEscape + "[4국01-03" + codeEscape + codeEscape + "]** 상황에 적절한 준언어",
   ].join("\n"),
 );
 const builderRun = spawnSync(process.execPath, [join(root, "scripts/build-index.mjs")], {
@@ -102,9 +105,11 @@ const builderRun = spawnSync(process.execPath, [join(root, "scripts/build-index.
 const builderData = JSON.parse(readFileSync(join(buildRoot, "data", "standards.json"), "utf8"));
 const builderCode = builderData.standards?.[0]?.code ?? null;
 pass("elementary_builder_normalizes_code_escape", builderRun.status === 0 && builderCode === "4영01-01", JSON.stringify({ status: builderRun.status, code: builderCode }));
+const builderKorean = builderData.standards.find((standard) => standard.code === "4국01-03");
+pass("elementary_builder_restores_official_text", builderKorean?.text === officialKoreanText, JSON.stringify({ code: "4국01-03", text: builderKorean?.text ?? null }));
 rmSync(buildFixture, { recursive: true, force: true });
 const officialElementaryStandards = [
-  { code: "4국01-03", text: "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다.", source: "2022-33 Annex 5 PDF p.26" },
+  { code: "4국01-03", text: officialKoreanText, source: "2022-33 Annex 5 PDF p.26" },
   { code: "4국04-04", text: "글과 담화에 쓰인 높임 표현과 지시⋅접속 표현을 이해하고 상황에 맞게 표현한다.", source: "2022-33 Annex 5 PDF p.32" },
   { code: "4사07-02", text: "생산과 소비 활동을 파악하고, 인적⋅물적 교류의 사례를 통해 각 지역 및 사람들이 상호의존 관계를 맺고 있음을 탐색한다.", source: "2022-33 Annex 7 PDF p.31" },
   { code: "6사04-02", text: "역사 기록이나 유적과 유물에 나타난 고대 사람들의 생각과 생활을 추론한다.", source: "2022-33 Annex 7 PDF p.37" },
