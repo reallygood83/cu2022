@@ -6,10 +6,12 @@
  *
  * Usage: node scripts/repair-index.mjs
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { writeFileAtomicSync } from "./lib/write-file-atomic.mjs";
 
 const DATA = join(process.cwd(), "data", "standards.json");
+const SOURCE_AUDIT = join(process.cwd(), "data", "high-professional-source-audit.json");
 
 function isComplete(text) {
   const t = (text || "").trim();
@@ -28,45 +30,102 @@ function stripNoise(t) {
     /(?:<탐구\s*활동>|탐구\s*활동|\(가\)\s*성취기준\s*해설|성취기준\s*해설|성취기준\s*적용\s*시)/,
   )[0];
   s = s.replace(/\s+/g, " ").replace(/(다|요)\s+\./g, "$1.").trim();
-  const m = s.match(/^(.{10,500}?다)\s*\.?/);
-  if (m) {
-    let body = m[1].trim();
-    if (!body.endsWith(".")) body += ".";
-    const rest = s.slice(m[0].length).trim();
-    if (!rest || /^[<\(•·]/.test(rest) || !isComplete(s)) s = body;
-  }
+
   return s.trim();
 }
 
 const raw = JSON.parse(readFileSync(DATA, "utf8"));
 const standards = raw.standards;
+const sourceAudit = existsSync(SOURCE_AUDIT)
+  ? JSON.parse(readFileSync(SOURCE_AUDIT, "utf8"))
+  : null;
+const sourceKey = (sourceFile, code) => JSON.stringify([sourceFile, code]);
+const sourceOverrides = new Map(
+  (sourceAudit?.verifiedEntries ?? []).map((entry) => [
+    sourceKey(entry.indexSourceFile, entry.code),
+    entry,
+  ]),
+);
+if (
+  sourceAudit &&
+  sourceOverrides.size !== sourceAudit.verifiedEntries.length
+) {
+  throw new Error("Duplicate high-school professional source-audit keys");
+}
+
+const sourceVerifiedKeys = new Set();
+for (const s of standards) {
+  const key = sourceKey(s.sourceFile, s.code);
+  const verified = sourceOverrides.get(key);
+  if (!verified) continue;
+  if (s.schoolLevel !== "high" || s.subject !== "전문교과") {
+    throw new Error(`Source audit target is not a high-school professional standard: ${s.code}`);
+  }
+  if (s.text !== verified.expectedText && s.text !== verified.officialText) {
+    throw new Error(`Source audit text changed unexpectedly: ${s.code}`);
+  }
+  s.text = verified.officialText;
+  s.quality = "repaired";
+  s.repair = sourceAudit.repairTag;
+  sourceVerifiedKeys.add(key);
+}
+if (sourceVerifiedKeys.size !== sourceOverrides.size) {
+  throw new Error("Some source-audit entries did not match the bundled index");
+}
+
 let stripped = 0;
 let flagged = 0;
-
 for (const s of standards) {
-  const before = s.text;
-  const after = stripNoise(before);
-  if (after !== before && after.length >= 10) {
-    s.text = after;
-    stripped++;
+  const key = sourceKey(s.sourceFile, s.code);
+  if (!sourceVerifiedKeys.has(key)) {
+    const before = s.text;
+    const after = stripNoise(before);
+    if (after !== before && after.length >= 10) {
+      s.text = after;
+      stripped++;
+    }
   }
-  if (isComplete(s.text)) {
-    if (s.quality === "truncated_suspect") delete s.quality;
-  } else {
-    s.quality = "truncated_suspect";
-    flagged++;
-  }
+  if (!sourceVerifiedKeys.has(key) && !isComplete(s.text)) s.quality = "truncated_suspect";
+  if (s.quality === "truncated_suspect") flagged++;
 }
 
 const high = standards.filter((s) => s.schoolLevel === "high");
 const highTrunc = high.filter((s) => s.quality === "truncated_suspect");
 const highGen = high.filter((s) => s.subject !== "전문교과");
 const highGenTrunc = highGen.filter((s) => s.quality === "truncated_suspect");
+const highProfessional = high.filter((s) => s.subject === "전문교과");
+const highProfessionalTrunc = highProfessional.filter(
+  (s) => s.quality === "truncated_suspect",
+);
+const sourceVerified = sourceOverrides.size;
+const sourcePending = sourceAudit?.pendingEntries?.length ?? 0;
+const previousRepair = raw.meta?.repair ?? {};
+const previousKordocRepairs = Number(previousRepair.kordocOfficialHwp) || 0;
+const totalRepaired =
+  Math.max(0, (Number(previousRepair.totalRepaired) || 0) - previousKordocRepairs) +
+  sourceVerified;
+const previousQualityNote = String(raw.meta?.quality?.note ?? "").replace(
+  / 고등 전문교과 공식 별책 HWP 대조 .*$/,
+  "",
+);
+const sourceNote = sourceAudit
+  ? ` 고등 전문교과 공식 별책 HWP 대조 ${sourceVerified}건 복구, ${sourcePending}건 검토 보류 (Kordoc ${sourceAudit.source.kordocVersion}).`
+  : "";
 
 raw.meta = {
   ...raw.meta,
   version: raw.meta?.version || "1.1.0",
   repairedAt: new Date().toISOString(),
+  repair: {
+    ...previousRepair,
+    totalRepaired,
+    stillTruncated: flagged,
+    stillTruncatedHigh: highTrunc.length,
+    stillTruncatedHighGeneral: highGenTrunc.length,
+    stillTruncatedHighProfessional: highProfessionalTrunc.length,
+    kordocOfficialHwp: sourceVerified,
+    kordocPendingOfficialHwp: sourcePending,
+  },
   quality: {
     ...(raw.meta?.quality || {}),
     highTruncated: highTrunc.length,
@@ -79,15 +138,18 @@ raw.meta = {
         100
       ).toFixed(2),
     ),
+    highProfessionalSourceVerified: sourceVerified,
+    highProfessionalPendingSourceReview: sourcePending,
+    note: previousQualityNote + sourceNote,
   },
 };
 
-writeFileSync(DATA, JSON.stringify({ meta: raw.meta, standards }));
-writeFileSync(
+writeFileAtomicSync(DATA, JSON.stringify({ meta: raw.meta, standards }));
+writeFileAtomicSync(
   join(process.cwd(), "data", "meta.json"),
   JSON.stringify(raw.meta, null, 2),
 );
-writeFileSync(
+writeFileAtomicSync(
   join(process.cwd(), "data", "quality-report.json"),
   JSON.stringify(
     {
@@ -95,6 +157,8 @@ writeFileSync(
       flagged,
       highCompletePct: raw.meta.quality.highCompletePct,
       highGeneralCompletePct: raw.meta.quality.highGeneralCompletePct,
+      highProfessionalSourceVerified: sourceVerified,
+      highProfessionalPendingSourceReview: sourcePending,
     },
     null,
     2,

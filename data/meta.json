@@ -10,16 +10,16 @@
   "subjectCount": 24,
   "version": "1.1.1",
   "note": "2022 개정 교육과정 성취기준 인덱스. 원문 근거는 교육부 고시·공식 교육과정 문서. v1.1.1 품질 플래그·멀티소스 복구.",
-  "repairedAt": "2026-07-18T13:41:55.448549+00:00",
+  "repairedAt": "2026-09-25T02:06:04.164Z",
   "repair": {
-    "totalRepaired": 488,
+    "totalRepaired": 1780,
     "fromWiki": 183,
     "fromOfficialMd": 0,
     "fromPdf": 305,
-    "stillTruncated": 5433,
-    "stillTruncatedHigh": 5266,
+    "stillTruncated": 7,
+    "stillTruncatedHigh": 7,
     "stillTruncatedHighGeneral": 0,
-    "stillTruncatedHighProfessional": 1299,
+    "stillTruncatedHighProfessional": 7,
     "noiseStripped": 3145,
     "v2": {
       "wiki": 6,
@@ -35,15 +35,21 @@
       "became_complete": 3740,
       "reclass_pro": 3530
     },
-    "v5_manual": 9
+    "v5_manual": 9,
+    "v6_manual_2022_33": 6,
+    "v7_current_source_overrides": 3,
+    "kordocOfficialHwp": 1292,
+    "kordocPendingOfficialHwp": 7
   },
   "quality": {
-    "elementaryTruncated": 5,
+    "elementaryTruncated": 0,
     "middleTruncated": 0,
-    "highTruncated": 1299,
-    "highCompletePct": 97.07,
+    "highTruncated": 7,
+    "highCompletePct": 99.98,
     "highGeneralCompletePct": 100,
     "highGeneralTotal": 3120,
-    "note": "v1.1.1 일반교과 잔여 해소(~99.9%+). 전문교과는 재분류·플래그."
+    "note": "2022-33 원문 보정 6건; 2024-3 음악 2건 및 실과 현행 재게시본 1건 반영. 실과 6실04-06 종결 어미는 source-review 필요; 2026-1 통합교과는 시행 전으로 미반영. 고등 전문교과 공식 별책 HWP 대조 1292건 복구, 7건 검토 보류 (Kordoc 4.15.0).",
+    "highProfessionalSourceVerified": 1292,
+    "highProfessionalPendingSourceReview": 7
   }
 }

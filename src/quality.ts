@@ -29,8 +29,10 @@ export function isCompleteText(text: string): boolean {
 export function isTruncatedSuspect(s: {
   text: string;
   quality?: string;
+  repair?: string;
 }): boolean {
   if (s.quality === "truncated_suspect") return true;
+  if (s.repair?.startsWith("official_hwp_2022-33_kordoc_")) return false;
   return !isCompleteText(s.text);
 }
 
