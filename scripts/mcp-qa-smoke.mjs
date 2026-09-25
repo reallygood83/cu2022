@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const packageVersion = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 const transport = new StdioClientTransport({
   command: "node",
   args: [join(root, "dist/index.js")],
@@ -43,6 +44,7 @@ const pass = (name, cond, detail = "") => {
 
 const tools = await client.listTools();
 const names = tools.tools.map((t) => t.name);
+pass("server_version_matches_package", client.getServerVersion()?.version === packageVersion, String(client.getServerVersion()?.version));
 pass("tool_count_11", names.length === 11, names.join(","));
 
 // 고교 선택과목 매칭 (v1.3): 과목명 검색·course 필드·목록 도구
@@ -61,6 +63,26 @@ pass(
     (r) => r.course === "확률과 통계" && r.code.startsWith("12확통"),
   ),
   electiveSearch.data.results?.[0]?.code ?? "no hit",
+);
+const highTechnologySearch = await call("curriculum_search", {
+  query: "고등 기술가정",
+  schoolLevel: "high",
+  limit: 5,
+});
+pass(
+  "high_technology_home_economics_subject_not_filtered_as_practical",
+  (highTechnologySearch.data.results ?? []).some((result) => result.subject === "기술가정"),
+  JSON.stringify({ count: highTechnologySearch.data.count, subjects: highTechnologySearch.data.results?.map((result) => result.subject) }),
+);
+const highInformationSearch = await call("curriculum_search", {
+  query: "고등 정보교과",
+  schoolLevel: "high",
+  limit: 5,
+});
+pass(
+  "high_information_query_not_filtered_as_practical",
+  (highInformationSearch.data.results ?? []).some((result) => result.schoolLevel === "high"),
+  JSON.stringify({ count: highInformationSearch.data.count, subjects: highInformationSearch.data.results?.map((result) => result.subject) }),
 );
 
 const stats = await call("curriculum_stats");
@@ -125,6 +147,57 @@ const repairedText = repairedStandards[0]?.text ?? null;
 const repairedFragment = repairedStandards[1]?.text ?? null;
 pass("repair_index_preserves_unmarked_source", repairRun.status === 0 && repairedText === unmarkedSourceText, JSON.stringify({ status: repairRun.status, text: repairedText }));
 pass("repair_index_keeps_suspect_fragment", repairRun.status === 0 && repairedFragment === unpunctuatedFragment && repairedStandards[1]?.quality === "truncated_suspect", JSON.stringify({ status: repairRun.status, text: repairedFragment, quality: repairedStandards[1]?.quality ?? null }));
+
+const sourceRepairTag = "official_hwp_2022-33_kordoc_4.15.0";
+const sourceOfficialText = "시방서에 따라 철근의 시험 성적서를 확인하여 품질을 보장할 수 있다,";
+const sourceFixtureRow = {
+  code: "철콘 03-02-01",
+  text: "시방서에 따라 철근의 시험 성적서",
+  schoolLevel: "high",
+  subject: "전문교과",
+  sourceFile: "fixture.md",
+  quality: "truncated_suspect",
+};
+const sourceAuditPath = join(repairDataDir, "high-professional-source-audit.json");
+writeFileSync(sourceAuditPath, JSON.stringify({
+  repairTag: sourceRepairTag,
+  source: { kordocVersion: "4.15.0" },
+  summary: { sourceVerifiedRows: 1, pendingReviewRows: 0 },
+  verifiedEntries: [{
+    code: sourceFixtureRow.code,
+    indexSourceFile: sourceFixtureRow.sourceFile,
+    expectedText: sourceFixtureRow.text,
+    officialText: sourceOfficialText,
+  }],
+  pendingEntries: [],
+}));
+const repairStandardsPath = join(repairDataDir, "standards.json");
+writeFileSync(repairStandardsPath, JSON.stringify({ meta: { version: "1.1.1" }, standards: [sourceFixtureRow] }));
+const sourceRepairRun = spawnSync(process.execPath, [join(root, "scripts/repair-index.mjs")], {
+  cwd: repairFixture,
+  encoding: "utf8",
+});
+const sourceRepaired = JSON.parse(readFileSync(repairStandardsPath, "utf8")).standards[0];
+pass(
+  "repair_index_applies_official_source_audit",
+  sourceRepairRun.status === 0 &&
+    sourceRepaired?.text === sourceOfficialText &&
+    sourceRepaired?.quality === "repaired" &&
+    sourceRepaired?.repair === sourceRepairTag,
+  JSON.stringify({ status: sourceRepairRun.status, code: sourceRepaired?.code, quality: sourceRepaired?.quality }),
+);
+const driftedFixtureRow = { ...sourceFixtureRow, text: "unexpected text drift" };
+writeFileSync(repairStandardsPath, JSON.stringify({ meta: { version: "1.1.1" }, standards: [driftedFixtureRow] }));
+const sourceDriftRun = spawnSync(process.execPath, [join(root, "scripts/repair-index.mjs")], {
+  cwd: repairFixture,
+  encoding: "utf8",
+});
+const driftedAfter = JSON.parse(readFileSync(repairStandardsPath, "utf8")).standards[0];
+pass(
+  "repair_index_fails_closed_on_source_drift",
+  sourceDriftRun.status !== 0 && driftedAfter?.text === driftedFixtureRow.text,
+  JSON.stringify({ status: sourceDriftRun.status, text: driftedAfter?.text }),
+);
 rmSync(repairFixture, { recursive: true, force: true });
 const officialElementaryStandards = [
   { code: "4국01-03", text: officialKoreanText, source: "2022-33 Annex 5 PDF p.26" },
@@ -186,6 +259,53 @@ const genPct =
   quality.data.meta?.highGeneralCompletePct ??
   quality.data.counts?.highGeneralCompletePct;
 pass("high_general_complete", Number(genPct) >= 99, String(genPct));
+const professionalGet = await call("curriculum_get", { code: "철콘 03-02-01" });
+const professionalText =
+  "시방서에 따라 철근의 제조업체·시험 성적서를 파악하여 철근 품질을 확인할 수 있다.";
+pass(
+  "professional_hwp_source_override",
+  professionalGet.data.found === true &&
+    professionalGet.data.standard?.text === professionalText &&
+    professionalGet.data.standard?.quality === "repaired",
+  JSON.stringify({ found: professionalGet.data.found, quality: professionalGet.data.standard?.quality ?? null }),
+);
+const duplicatePrefixGet = await call("curriculum_get", { code: "제선 19-02-04" });
+const duplicatePrefixText =
+  "정전 시 안정적인 냉각 설비 운영을 위해 비상 디젤 발전기를 최적인 상태로 유지·관리할 수 있다.";
+pass(
+  "professional_duplicate_code_prefix_disambiguated",
+  duplicatePrefixGet.data.found === true &&
+    duplicatePrefixGet.data.standard?.text === duplicatePrefixText &&
+    duplicatePrefixGet.data.standard?.quality === "repaired",
+  JSON.stringify({ found: duplicatePrefixGet.data.found, quality: duplicatePrefixGet.data.standard?.quality ?? null }),
+);
+const exactSourceGet = await call("curriculum_get", { code: "산조 13-01-03" });
+pass(
+  "professional_exact_source_text_not_reflagged",
+  exactSourceGet.data.found === true &&
+    exactSourceGet.data.standard?.text === "미래목 본수를 결정하고 육림 목표를 설정할 수 있다," &&
+    exactSourceGet.data.standard?.quality === "repaired",
+  JSON.stringify({ found: exactSourceGet.data.found, quality: exactSourceGet.data.standard?.quality ?? null }),
+);
+const fullTableRowGet = await call("curriculum_get", { code: "유가 09-06-01" });
+pass(
+  "professional_full_table_row_recovered",
+  fullTableRowGet.data.found === true &&
+    fullTableRowGet.data.standard?.text === "아이스크림류 작업 표준에 따라 제품별 충전·포장기를 작동할 수 있다.." &&
+    fullTableRowGet.data.standard?.quality === "repaired",
+  JSON.stringify({ found: fullTableRowGet.data.found, quality: fullTableRowGet.data.standard?.quality ?? null }),
+);
+pass(
+  "professional_source_audit_counts",
+  quality.data.meta?.highTruncated === 7 &&
+    quality.data.meta?.highProfessionalSourceVerified === 1292 &&
+    quality.data.meta?.highProfessionalPendingSourceReview === 7,
+  JSON.stringify({
+    highTruncated: quality.data.meta?.highTruncated,
+    verified: quality.data.meta?.highProfessionalSourceVerified,
+    pending: quality.data.meta?.highProfessionalPendingSourceReview,
+  }),
+);
 
 await call("assessment_scaffold", { query: "중2 일차함수", schoolLevel: "middle", itemCount: 3 });
 pass("assessment", true, "called");
@@ -196,10 +316,20 @@ pass("unit_map", true, "called");
 
 await client.close();
 
+const cacheReloadRun = spawnSync(process.execPath, [join(root, "scripts/qa-cache-reload.mjs")], {
+  cwd: root,
+  encoding: "utf8",
+});
+pass(
+  "mcp_reloads_dataset_after_json_replacement",
+  cacheReloadRun.status === 0,
+  `${cacheReloadRun.stdout}${cacheReloadRun.stderr}`.trim(),
+);
+
 const passed = checks.filter((c) => c.pass).length;
 const report = {
   generatedAt: new Date().toISOString(),
-  version: "1.1.1",
+  version: packageVersion,
   score: passed / checks.length,
   pass: passed === checks.length,
   passed,

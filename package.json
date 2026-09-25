@@ -28,7 +28,7 @@
     "dev": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "qa:smoke": "node scripts/mcp-qa-smoke.mjs",
+    "qa:smoke": "npm run build && node scripts/mcp-qa-smoke.mjs",
     "doc:lesson": "node scripts/export-teacher-doc.mjs lesson",
     "doc:notice": "node scripts/export-teacher-doc.mjs notice"
   },

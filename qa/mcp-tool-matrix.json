@@ -1,11 +1,16 @@
 {
-  "generatedAt": "2026-09-24T13:36:45.075Z",
-  "version": "1.1.1",
+  "generatedAt": "2026-09-25T02:06:29.305Z",
+  "version": "1.3.0",
   "score": 1,
   "pass": true,
-  "passed": 17,
-  "total": 17,
+  "passed": 32,
+  "total": 32,
   "checks": [
+    {
+      "name": "server_version_matches_package",
+      "pass": true,
+      "detail": "1.3.0"
+    },
     {
       "name": "tool_count_11",
       "pass": true,
@@ -20,6 +25,16 @@
       "name": "elective_search",
       "pass": true,
       "detail": "12확통02-01"
+    },
+    {
+      "name": "high_technology_home_economics_subject_not_filtered_as_practical",
+      "pass": true,
+      "detail": "{\"count\":5,\"subjects\":[\"기술가정\",\"기술가정\",\"기술가정\",\"기술가정\",\"기술가정\"]}"
+    },
+    {
+      "name": "high_information_query_not_filtered_as_practical",
+      "pass": true,
+      "detail": "{\"count\":5,\"subjects\":[\"정보\",\"정보\",\"정보\",\"정보\",\"정보\"]}"
     },
     {
       "name": "stats_total",
@@ -52,6 +67,36 @@
       "detail": "{\"status\":0,\"code\":\"4영01-01\"}"
     },
     {
+      "name": "elementary_builder_restores_official_text",
+      "pass": true,
+      "detail": "{\"code\":\"4국01-03\",\"text\":\"상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다.\"}"
+    },
+    {
+      "name": "repair_index_preserves_unmarked_source",
+      "pass": true,
+      "detail": "{\"status\":0,\"text\":\"고객 응대 과정에서 확보된 다양한 정보를 마케팅과 판매 관리 관련 부서에 제공할 수 있게 문서화하도록 한다. 이 과정을 통해 커뮤니케이션을 위한 문서화 기술과 클레임 유형\"}"
+    },
+    {
+      "name": "repair_index_keeps_suspect_fragment",
+      "pass": true,
+      "detail": "{\"status\":0,\"text\":\"이 성취기준은 학습자가 다양한 미디어를 활용하여 미디어에서 다루는 다\",\"quality\":\"truncated_suspect\"}"
+    },
+    {
+      "name": "repair_index_applies_official_source_audit",
+      "pass": true,
+      "detail": "{\"status\":0,\"code\":\"철콘 03-02-01\",\"quality\":\"repaired\"}"
+    },
+    {
+      "name": "repair_index_fails_closed_on_source_drift",
+      "pass": true,
+      "detail": "{\"status\":1,\"text\":\"unexpected text drift\"}"
+    },
+    {
+      "name": "verified_current_elementary_source_rows",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
       "name": "pack_standards",
       "pass": true,
       "detail": ""
@@ -77,6 +122,31 @@
       "detail": "100"
     },
     {
+      "name": "professional_hwp_source_override",
+      "pass": true,
+      "detail": "{\"found\":true,\"quality\":\"repaired\"}"
+    },
+    {
+      "name": "professional_duplicate_code_prefix_disambiguated",
+      "pass": true,
+      "detail": "{\"found\":true,\"quality\":\"repaired\"}"
+    },
+    {
+      "name": "professional_exact_source_text_not_reflagged",
+      "pass": true,
+      "detail": "{\"found\":true,\"quality\":\"repaired\"}"
+    },
+    {
+      "name": "professional_full_table_row_recovered",
+      "pass": true,
+      "detail": "{\"found\":true,\"quality\":\"repaired\"}"
+    },
+    {
+      "name": "professional_source_audit_counts",
+      "pass": true,
+      "detail": "{\"highTruncated\":7,\"verified\":1292,\"pending\":7}"
+    },
+    {
       "name": "assessment",
       "pass": true,
       "detail": "called"
@@ -90,6 +160,11 @@
       "name": "unit_map",
       "pass": true,
       "detail": "called"
+    },
+    {
+      "name": "mcp_reloads_dataset_after_json_replacement",
+      "pass": true,
+      "detail": "PASS mcp_reloads_dataset_after_atomic_json_replacement"
     }
   ],
   "tools": [
