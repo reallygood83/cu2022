@@ -1,10 +1,9 @@
 import type { Standard } from "./types.js";
 import {
   getByCode,
-  searchStandards,
   schoolLevelLabel,
-  inferSubjectFromQuery,
 } from "./data.js";
+import { inferSubjectFromQuery, searchStandards } from "./search.js";
 import { isTruncatedSuspect, validateCitations } from "./quality.js";
 
 export interface LessonPack {

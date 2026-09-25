@@ -14,9 +14,9 @@ import {
   loadDataset,
   qualityReport,
   schoolLevelLabel,
-  searchStandards,
   stats,
 } from "./data.js";
+import { searchStandards } from "./search.js";
 import { buildLessonPack, validateLessonDraft } from "./lesson.js";
 import { isTruncatedSuspect } from "./quality.js";
 
