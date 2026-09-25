@@ -4,8 +4,9 @@
  * Set CU2022_SOURCE_ROOT to the folder that contains 초등/중등/고등 교육과정 md trees.
  * High school: prefer official combined md; skip mega 전문 if CU2022_SKIP_PRO=1.
  */
-import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
+import { writeFileAtomicSync } from "./lib/write-file-atomic.mjs";
 
 const ROOT = process.env.CU2022_SOURCE_ROOT || "";
 if (!ROOT || !existsSync(ROOT)) {
@@ -21,7 +22,7 @@ const INCLUDE_PRO = process.env.CU2022_INCLUDE_PRO !== "0"; // default include
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-/** @typedef {{ code: string, text: string, schoolLevel: 'elementary'|'middle'|'high', subject: string, domain?: string, gradeBand?: string, sourceFile: string }} Standard */
+/** @typedef {{ code: string, text: string, schoolLevel: "elementary"|"middle"|"high", subject: string, domain?: string, gradeBand?: string, sourceFile: string, repair?: string }} Standard */
 
 /** @type {Standard[]} */
 const standards = [];
@@ -216,6 +217,28 @@ if (process.env.CU2022_LIGHT === "1") {
   }
 }
 
+const verifiedCurrentElementaryOverrides = new Map([
+  ["4국01-03", { code: "4국01-03", text: "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다.", repair: "official_pdf_2022-33_annex5_p26" }],
+  ["4국04-04", { code: "4국04-04", text: "글과 담화에 쓰인 높임 표현과 지시⋅접속 표현을 이해하고 상황에 맞게 표현한다.", repair: "official_pdf_2022-33_annex5_p32" }],
+  ["4사07-02", { code: "4사07-02", text: "생산과 소비 활동을 파악하고, 인적⋅물적 교류의 사례를 통해 각 지역 및 사람들이 상호의존 관계를 맺고 있음을 탐색한다.", repair: "official_pdf_2022-33_annex7_p31" }],
+  ["6사04-02", { code: "6사04-02", text: "역사 기록이나 유적과 유물에 나타난 고대 사람들의 생각과 생활을 추론한다.", repair: "official_pdf_2022-33_annex7_p37" }],
+  ["4과06-03", { code: "4과06-03", text: "밀물과 썰물의 차이를 알고, 갯벌의 가치와 보전의 필요성을 설득⋅홍보할 수 있다.", repair: "official_pdf_2022-33_annex9_p23" }],
+  ["6도04-02", { code: "6도04-02", text: "지속가능한 삶의 의미를 탐구하고 미래 세대에 대한 책임을 강화하여 자연의 다양성을 존중하고 생산성을 유지할 수 있는 미래를 위한 실천 방안을 찾는다.", repair: "official_pdf_2022-33_annex6_p20" }],
+  ["6도06-02", { code: "6도04-02", text: "지속가능한 삶의 의미를 탐구하고 미래 세대에 대한 책임을 강화하여 자연의 다양성을 존중하고 생산성을 유지할 수 있는 미래를 위한 실천 방안을 찾는다.", repair: "official_pdf_2022-33_annex6_p20" }],
+  ["4음02-05", { code: "4음02-05", text: "우리 지역의 음악 국가유산을 찾아 듣고 국악을 즐기는 태도를 갖는다.", repair: "official_pdf_2024-3_annex12_p16" }],
+  ["6음02-05", { code: "6음02-05", text: "우리나라 음악 국가유산을 찾아 듣고 국악의 가치를 인식한다.", repair: "official_pdf_2024-3_annex12_p20" }],
+  ["6실04-06", { code: "6실04-06", text: "로봇의 융합 기술을 이해하고, 간단한 로봇을 만들어 코딩과 프로그램을 적용하여 동작시키는 체험을 통해 융합 기술의 가치를 인식하다.", repair: "official_pdf_2022-33_annex10_10004244_p22_ending_review" }],
+]);
+
+for (const standard of standards) {
+  if (standard.schoolLevel !== "elementary") continue;
+  const verified = verifiedCurrentElementaryOverrides.get(standard.code);
+  if (!verified) continue;
+  standard.code = verified.code;
+  standard.text = verified.text;
+  standard.repair = verified.repair;
+}
+
 // stats
 const byLevel = {};
 const bySubject = {};
@@ -237,9 +260,9 @@ const meta = {
 
 // Write JSON array (compact)
 const outPath = join(OUT_DIR, "standards.json");
-writeFileSync(outPath, JSON.stringify({ meta, standards }));
+writeFileAtomicSync(outPath, JSON.stringify({ meta, standards }));
 // also write meta alone
-writeFileSync(join(OUT_DIR, "meta.json"), JSON.stringify(meta, null, 2));
+writeFileAtomicSync(join(OUT_DIR, "meta.json"), JSON.stringify(meta, null, 2));
 
 console.log("Built", outPath);
 console.log("Total standards:", standards.length);
