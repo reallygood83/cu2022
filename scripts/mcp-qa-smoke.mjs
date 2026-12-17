@@ -45,7 +45,26 @@ const pass = (name, cond, detail = "") => {
 const tools = await client.listTools();
 const names = tools.tools.map((t) => t.name);
 pass("server_version_matches_package", client.getServerVersion()?.version === packageVersion, String(client.getServerVersion()?.version));
-pass("tool_count_11", names.length === 11, names.join(","));
+const coreTools = [
+  "curriculum_stats",
+  "curriculum_list_subjects",
+  "curriculum_list_courses",
+  "curriculum_search",
+  "curriculum_get",
+  "lesson_pack",
+  "lesson_pack_validate",
+  "curriculum_quality",
+  "assessment_scaffold",
+  "parent_notice_draft",
+  "unit_map",
+];
+pass("core_tools_kept", coreTools.every((name) => names.includes(name)) && names.filter((name) => coreTools.includes(name)).length === 11, coreTools.join(","));
+pass(
+  "deep_lesson_tools",
+  ["deep_lesson_lookup", "deep_lesson_validate", "deep_lesson_render_hwpx"].every((name) => names.includes(name)),
+  names.filter((name) => name.startsWith("deep_lesson_")).join(","),
+);
+pass("tool_count_14", names.length === 14, names.join(","));
 
 // 고교 선택과목 매칭 (v1.3): 과목명 검색·course 필드·목록 도구
 const courses = await call("curriculum_list_courses", { subject: "수학" });
@@ -313,6 +332,45 @@ await call("parent_notice_draft", { query: "현장체험학습", schoolLevel: "e
 pass("parent_notice", true, "called");
 await call("unit_map", { query: "분수", schoolLevel: "elementary", limit: 6 });
 pass("unit_map", true, "called");
+
+const prompts = await client.listPrompts();
+const promptNames = prompts.prompts.map((prompt) => prompt.name);
+pass(
+  "prompts_keep_existing",
+  ["teacher_lesson_design", "teacher_parent_notice"].every((name) => promptNames.includes(name)),
+  promptNames.join(","),
+);
+pass("prompt_deep_lesson_design", promptNames.includes("deep_lesson_design"), promptNames.join(","));
+
+const deepLookup = await call("deep_lesson_lookup", { code: "6수01-08" });
+pass(
+  "deep_lookup_known_code",
+  deepLookup.data.ok === true && deepLookup.data.subject === "수학" && deepLookup.data.standard?.code === "6수01-08",
+  deepLookup.data.standard?.code ?? deepLookup.data.error ?? "no standard",
+);
+const deepBlocked = await call("deep_lesson_validate", {
+  plan: {
+    mode: "lesson",
+    standards: [{ code: "6수99-01", text: "없는 성취기준이다." }],
+    intent: ["교사: 오늘은 무엇을 배울까요?", "학생: 분수입니다."],
+  },
+  allowedCodes: ["6수01-08"],
+});
+const deepErrors = deepBlocked.data.errors ?? [];
+pass(
+  "deep_validate_blocks_unknown_code_and_dialog",
+  deepBlocked.data.ok === false &&
+    deepErrors.some((error) => String(error).includes("6수99-01")) &&
+    deepErrors.some((error) => String(error).includes("교사-학생 문답")),
+  JSON.stringify(deepErrors),
+);
+const deepPlan = JSON.parse(readFileSync(join(root, "examples/deep-lesson/samples/work9_plan.json"), "utf8"));
+const deepRender = await call("deep_lesson_render_hwpx", { plan: deepPlan, checkOnly: true });
+pass(
+  "deep_render_check_only",
+  deepRender.data.ok === true && deepRender.data.estimatedPages === 2 && deepRender.data.output == null,
+  JSON.stringify({ pages: deepRender.data.estimatedPages, lineSpacing: deepRender.data.lineSpacing, errors: deepRender.data.errors }),
+);
 
 await client.close();
 

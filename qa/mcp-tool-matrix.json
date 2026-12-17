@@ -1,20 +1,30 @@
 {
-  "generatedAt": "2026-09-25T02:06:29.305Z",
-  "version": "1.3.0",
+  "generatedAt": "2026-12-17T08:19:02.203Z",
+  "version": "1.4.0",
   "score": 1,
   "pass": true,
-  "passed": 32,
-  "total": 32,
+  "passed": 39,
+  "total": 39,
   "checks": [
     {
       "name": "server_version_matches_package",
       "pass": true,
-      "detail": "1.3.0"
+      "detail": "1.4.0"
     },
     {
-      "name": "tool_count_11",
+      "name": "core_tools_kept",
       "pass": true,
       "detail": "curriculum_stats,curriculum_list_subjects,curriculum_list_courses,curriculum_search,curriculum_get,lesson_pack,lesson_pack_validate,curriculum_quality,assessment_scaffold,parent_notice_draft,unit_map"
+    },
+    {
+      "name": "deep_lesson_tools",
+      "pass": true,
+      "detail": "deep_lesson_lookup,deep_lesson_validate,deep_lesson_render_hwpx"
+    },
+    {
+      "name": "tool_count_14",
+      "pass": true,
+      "detail": "curriculum_stats,curriculum_list_subjects,curriculum_list_courses,curriculum_search,curriculum_get,lesson_pack,lesson_pack_validate,curriculum_quality,assessment_scaffold,parent_notice_draft,unit_map,deep_lesson_lookup,deep_lesson_validate,deep_lesson_render_hwpx"
     },
     {
       "name": "list_courses_math",
@@ -162,6 +172,31 @@
       "detail": "called"
     },
     {
+      "name": "prompts_keep_existing",
+      "pass": true,
+      "detail": "teacher_lesson_design,deep_lesson_design,teacher_parent_notice"
+    },
+    {
+      "name": "prompt_deep_lesson_design",
+      "pass": true,
+      "detail": "teacher_lesson_design,deep_lesson_design,teacher_parent_notice"
+    },
+    {
+      "name": "deep_lookup_known_code",
+      "pass": true,
+      "detail": "6수01-08"
+    },
+    {
+      "name": "deep_validate_blocks_unknown_code_and_dialog",
+      "pass": true,
+      "detail": "[\"[0] 성취기준 코드 6수99-01 가 허용 목록(--allowed-codes)에 없음\",\"standards[0].code: 허용되지 않은 성취기준 코드 '6수99-01'\",\"intent[0]: 교사-학생 문답(대화 스크립트) 형태 감지 → 활동 중심 개조식으로 고칠 것: 교사: 오늘은 무엇을 배울까요?…\",\"intent[1]: 교사-학생 문답(대화 스크립트) 형태 감지 → 활동 중심 개조식으로 고칠 것: 학생: 분수입니다.…\"]"
+    },
+    {
+      "name": "deep_render_check_only",
+      "pass": true,
+      "detail": "{\"pages\":2,\"lineSpacing\":128,\"errors\":[]}"
+    },
+    {
       "name": "mcp_reloads_dataset_after_json_replacement",
       "pass": true,
       "detail": "PASS mcp_reloads_dataset_after_atomic_json_replacement"
@@ -178,6 +213,9 @@
     "curriculum_quality",
     "assessment_scaffold",
     "parent_notice_draft",
-    "unit_map"
+    "unit_map",
+    "deep_lesson_lookup",
+    "deep_lesson_validate",
+    "deep_lesson_render_hwpx"
   ]
 }

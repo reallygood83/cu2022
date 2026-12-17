@@ -287,7 +287,75 @@ A. 패키지·설정·CLI는 **`cu2022-mcp`**, 한글 표기는 **성취기준 �
 
 ---
 
-## 12. 터미널에서 지도안·가정통신문 파일 저장 (cu2022-doc)
+## 12. 깊이있는 수업 지도안 (deep_lesson_*)
+
+『2022 개정 교육과정 기반 수업설계 도움자료』 양식입니다. 기존 11개 도구·검색 인덱스·cite-only 규칙은 그대로이고, 아래 3개 도구와 프롬프트 `deep_lesson_design`만 추가됩니다.
+
+| 도구 | 하는 일 |
+|------|---------|
+| `deep_lesson_lookup` | `data/deep-curriculum/*.json`에서 핵심 아이디어·내용 요소·성취기준·해설·고려 사항 조회 |
+| `deep_lesson_validate` | 필수 칸, `allowedCodes` 밖 코드, `교사:`/`학생:` 문답 차단, `[확인 필요]` 경고. `citeOnly`는 `lesson_pack_validate`와 같은 검사, `phraseCheck`는 원문 문구 대조 |
+| `deep_lesson_render_hwpx` | JSON → `.hwpx`. `checkOnly: true`면 저장하지 않고 예상 쪽 수만 |
+
+용지 A4, 여백 좌우 15mm·상하 10mm, 글꼴 맑은 고딕 10pt. 테마 `style.theme`: `teal`(기본, 제목 `#3DBDB0`) · `purple` · `mono`. 표는 셀 단위 쪽 나눔(`pageBreak=CELL`), 과정 표는 제목행 반복·단계 세로 병합·블록이 쪽 높이 42%를 넘으면 분할합니다.
+
+### 조회 인자
+
+| 인자 | 설명 |
+|------|------|
+| `code` | 예: `6수01-08`. 교과·학년군·영역을 코드에서 잡습니다. |
+| `subject`, `grade`, `domain` | 예: 수학, 초6, 수와 연산. 학년은 `초5`, `5학년`, `중2`도 됩니다. |
+| `search` | 키워드. `limit`을 주면 그 개수만 반환합니다. |
+| `list` | 교과·학년군·영역 목록 |
+| `annex` | 영어 [별표 2]. 빈 문자열이면 전체 |
+| `renderFragment` | `coreIdeas` / `contentElements` / `standards` 조각 |
+
+고등학교 선택 과목은 이 데이터에 없습니다. 그때는 `[확인 필요]`로 남기고 cu2022 검색 결과만 성취기준에 씁니다. 과학·사회·역사는 영역이 추정되므로 `domain`으로 확정하세요.
+
+### lesson / unit 입력
+
+공통: 문자열 또는 `{"text","sub":[...]}`. `"- 문장"`은 한 단계 하위 항목입니다. `**굵게**`를 쓸 수 있습니다. 빈 칸은 빨간 `[확인 필요]`가 됩니다.
+
+`mode: "lesson"`
+
+| 필드 | 내용 |
+|------|------|
+| `style.theme` | `teal` \| `purple` \| `mono` |
+| `style.font`, `bodyPt`, `lineSpacing` | 기본 맑은 고딕, 10, 150. 샘플은 138·145를 쓰기도 합니다. |
+| `style.autoFit` | 마지막 쪽이 30% 미만이면 줄간격·글자 크기를 낮춰 쪽 수를 줄입니다. 기본 true |
+| `style.maxRowFraction` | 과정 표 한 행 최대 높이. 기본 0.42 |
+| `meta.subject`, `topic`, `domain` | 과목, 학습 주제, 영역 |
+| `meta.period` | `{current, total}`. 비면 `n차시/ m차시` 빈칸 |
+| `coreIdeas` | 조회 결과 문장만 |
+| `contentElements` | `knowledge` / `skills` / `values` |
+| `standards` | `[{code, text}]`. 조회·`curriculum_search` 문장 그대로 |
+| `methods.checked` | 협동학습, 탐구학습, 문제중심학습, 토의·토론학습, 프로젝트 학습, 거꾸로 학습, 블렌디드 러닝 |
+| `methods.other` | 기타( )에 넣을 말. 빈 문자열이면 빈 칸 |
+| `intent` | 수업 의도 문단 (글머리표 없음) |
+| `inquiryQuestions` | `factual` / `conceptual` / `debatable` |
+| `assessmentTask` | 평가 과제 |
+| `process` | `{stage, minutes, blocks}`. 단계 도입·전개·정리 |
+| `process[].blocks[]` | `tag`(음영 표지), `title`(색 굵은 제목), `question`(색 글씨), `items`, `notes`, `materials`(㉶), `cautions`(※) |
+
+`mode: "unit"`는 같은 교육과정 칸에 `meta.target`, `meta.totalPeriods`, `lifeContexts`(8개 중 체크), `performanceLevels`(A~E, 선택 `element`), `course[{periods, blocks, methods, focus}]`가 붙습니다. `lessons`에 lesson 객체를 넣으면 새 쪽부터 차시 지도안이 이어집니다.
+
+삶의 맥락 8개: 개인과 사회 공동의 행복, 정체성과 자기주도성, 보편적 사회복지, 포용력과 이해력, 공감과 상호 협력, 생태전환과 기후변화, 디지털 전환과 AI, 책임 있는 민주시민.
+
+예: `examples/deep-lesson/samples/*.json`, `examples/deep-lesson/초5_영어_길묻고답하기.json`, `examples/deep-lesson/예시_단원설계_초5영어_길안내.json`.
+
+```bash
+npx cu2022-deep lookup --code 6수01-08
+npx cu2022-deep validate examples/deep-lesson/samples/work9_plan.json --allowed-codes 6수01-08
+npx cu2022-deep render examples/deep-lesson/samples/work9_plan.json -o /tmp/lesson.hwpx
+```
+
+금지: 성취기준·핵심 아이디어·내용 요소 창작, 학생 개인정보·생기부·나이스, 도움자료 PDF 원본 커밋.
+
+원저작: [Lily-Yu-Kor/deep-lessonplan-hwpx](https://github.com/Lily-Yu-Kor/deep-lessonplan-hwpx) MIT(코드). 교육과정 JSON은 교육부 고시 제2022-33호 공공저작물이며 MIT가 아닙니다. `data/deep-curriculum/NOTICE.md`, `vendor/deep-lessonplan-hwpx/LICENSE`.
+
+---
+
+## 13. 터미널에서 지도안·가정통신문 파일 저장 (cu2022-doc)
 
 MCP 클라이언트 없이 터미널만으로 과정안/가정통신문을 **한컴 호환 HWPX**로 저장합니다.
 
