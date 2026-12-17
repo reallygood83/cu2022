@@ -1,9 +1,11 @@
 # cu2022-mcp QA (성취기준 커넥터)
 
-pass: **true** (32/32)
+pass: **true** (39/39)
 
-- [PASS] server_version_matches_package 1.3.0
-- [PASS] tool_count_11 curriculum_stats,curriculum_list_subjects,curriculum_list_courses,curriculum_search,curriculum_get,lesson_pack,lesson_pack_validate,curriculum_quality,assessment_scaffold,parent_notice_draft,unit_map
+- [PASS] server_version_matches_package 1.4.0
+- [PASS] core_tools_kept curriculum_stats,curriculum_list_subjects,curriculum_list_courses,curriculum_search,curriculum_get,lesson_pack,lesson_pack_validate,curriculum_quality,assessment_scaffold,parent_notice_draft,unit_map
+- [PASS] deep_lesson_tools deep_lesson_lookup,deep_lesson_validate,deep_lesson_render_hwpx
+- [PASS] tool_count_14 curriculum_stats,curriculum_list_subjects,curriculum_list_courses,curriculum_search,curriculum_get,lesson_pack,lesson_pack_validate,curriculum_quality,assessment_scaffold,parent_notice_draft,unit_map,deep_lesson_lookup,deep_lesson_validate,deep_lesson_render_hwpx
 - [PASS] list_courses_math 18 courses
 - [PASS] elective_search 12확통02-01
 - [PASS] high_technology_home_economics_subject_not_filtered_as_practical {"count":5,"subjects":["기술가정","기술가정","기술가정","기술가정","기술가정"]}
@@ -33,4 +35,9 @@ pass: **true** (32/32)
 - [PASS] assessment called
 - [PASS] parent_notice called
 - [PASS] unit_map called
+- [PASS] prompts_keep_existing teacher_lesson_design,deep_lesson_design,teacher_parent_notice
+- [PASS] prompt_deep_lesson_design teacher_lesson_design,deep_lesson_design,teacher_parent_notice
+- [PASS] deep_lookup_known_code 6수01-08
+- [PASS] deep_validate_blocks_unknown_code_and_dialog ["[0] 성취기준 코드 6수99-01 가 허용 목록(--allowed-codes)에 없음","standards[0].code: 허용되지 않은 성취기준 코드 '6수99-01'","intent[0]: 교사-학생 문답(대화 스크립트) 형태 감지 → 활동 중심 개조식으로 고칠 것: 교사: 오늘은 무엇을 배울까요?…","intent[1]: 교사-학생 문답(대화 스크립트) 형태 감지 → 활동 중심 개조식으로 고칠 것: 학생: 분수입니다.…"]
+- [PASS] deep_render_check_only {"pages":2,"lineSpacing":128,"errors":[]}
 - [PASS] mcp_reloads_dataset_after_json_replacement PASS mcp_reloads_dataset_after_atomic_json_replacement

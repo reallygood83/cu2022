@@ -19,10 +19,11 @@ import {
 import { searchStandards } from "./search.js";
 import { buildLessonPack, validateLessonDraft } from "./lesson.js";
 import { isTruncatedSuspect } from "./quality.js";
+import { deepLessonLookup, deepLessonRender, deepLessonValidate } from "./deep-lesson/api.js";
 
 const server = new McpServer({
   name: "cu2022-mcp",
-  version: "1.3.0",
+  version: "1.4.0",
 });
 
 const schoolLevelSchema = z
@@ -370,6 +371,63 @@ server.tool(
   },
 );
 
+const planSchema = z
+  .record(z.string(), z.any())
+  .describe("깊이있는 수업 JSON. mode=lesson|unit. 스키마는 docs/MANUAL.md");
+
+server.tool(
+  "deep_lesson_lookup",
+  "2022 개정 교육과정 별책 추출 데이터에서 핵심 아이디어·내용 요소·성취기준·해설·고려 사항을 조회합니다. 코드 또는 교과·학년·영역으로 찾으며, 데이터에 없는 문구는 만들지 않습니다.",
+  {
+    code: z.string().optional().describe("성취기준 코드 예: 6수01-08, 6영02-05"),
+    subject: z.string().optional().describe("교과 예: 수학, 영어, 실과, 기술·가정"),
+    grade: z.string().optional().describe("학년 예: 초6, 5학년, 초5~6, 중2"),
+    domain: z.string().optional().describe("영역 예: 수와 연산, 표현. 과학·사회·역사는 추정 후보를 확인한 뒤 지정"),
+    search: z.string().optional().describe("핵심 아이디어·내용 요소·성취기준·해설·고려 사항 키워드"),
+    annex: z.string().optional().describe("영어 [별표 2] 의사소통 기능 검색어. 빈 문자열이면 전체"),
+    list: z.boolean().optional().describe("true면 교과·학년군·영역 목록"),
+    renderFragment: z.boolean().optional().describe("true면 lesson JSON에 붙일 coreIdeas/contentElements/standards 조각"),
+    limit: z.number().int().min(1).max(200).optional().describe("search 결과 상한. 생략하면 전체"),
+  },
+  async (args) => jsonResult(deepLessonLookup(args)),
+);
+
+server.tool(
+  "deep_lesson_validate",
+  "깊이있는 수업 JSON을 검증합니다. 필수 성취기준, allowedCodes 밖 코드, 교사/학생 문답(교사:, 학생:, T:, S:)을 차단하고 [확인 필요]를 경고합니다. cite-only(lesson_pack_validate)와 원문 문구 대조 결과를 함께 반환합니다.",
+  {
+    plan: planSchema,
+    allowedCodes: z.array(z.string()).optional().describe("교사가 cu2022 검색 결과에서 고른 성취기준 코드. 있으면 목록 밖 코드를 오류로 막습니다."),
+    allowDialog: z.boolean().optional().describe("true면 문답 검사를 끕니다. 기본 false"),
+    strict: z.boolean().optional().describe("true면 [확인 필요]가 남아 있으면 실패"),
+  },
+  async (args) => jsonResult(deepLessonValidate({ plan: args.plan, allowedCodes: args.allowedCodes, allowDialog: args.allowDialog, strict: args.strict })),
+);
+
+server.tool(
+  "deep_lesson_render_hwpx",
+  "깊이있는 수업 JSON을 도움자료 양식의 HWPX로 저장합니다. mode=lesson|unit, theme=teal|purple|mono. A4, 여백 좌우 15mm·상하 10mm, 맑은 고딕 10pt. checkOnly는 파일 없이 검증·쪽 추정만 합니다.",
+  {
+    plan: planSchema,
+    outputPath: z.string().optional().describe("저장할 .hwpx 절대 경로. checkOnly가 아니면 필수"),
+    allowedCodes: z.array(z.string()).optional().describe("허용 성취기준 코드. 목록 밖 코드가 있으면 파일을 만들지 않습니다."),
+    allowDialog: z.boolean().optional(),
+    strict: z.boolean().optional(),
+    checkOnly: z.boolean().optional().describe("true면 저장하지 않고 검증과 예상 쪽 수만 반환"),
+  },
+  async (args) =>
+    jsonResult(
+      deepLessonRender({
+        plan: args.plan,
+        outputPath: args.outputPath,
+        allowedCodes: args.allowedCodes,
+        allowDialog: args.allowDialog,
+        strict: args.strict,
+        checkOnly: args.checkOnly,
+      }),
+    ),
+);
+
 // --- Resources ---
 server.resource(
   "dataset-meta",
@@ -414,6 +472,35 @@ server.prompt(
           ]
             .filter(Boolean)
             .join("\n"),
+        },
+      },
+    ],
+  }),
+);
+
+server.prompt(
+  "deep_lesson_design",
+  "깊이있는 수업 지도안 작성 프롬프트. 성취기준·핵심 아이디어·내용 요소는 도구 결과만 인용합니다.",
+  {
+    topic: z.string().describe("학년·교과·주제·차시. 예: 초6 수학 분모가 다른 분수, 한 차시"),
+  },
+  async ({ topic }) => ({
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: [
+            "당신은 2022 개정 교육과정 기반 깊이있는 수업 설계를 돕는 교사 보조입니다.",
+            "학생 실명·성적·생활기록부·나이스 자료는 다루지 마세요.",
+            "1) deep_lesson_lookup으로 성취기준 코드 또는 교과·학년·영역의 핵심 아이디어·내용 요소를 조회하세요.",
+            "2) curriculum_search로 같은 코드의 cu2022 문장을 대조하고, 교사가 고른 코드만 allowedCodes로 쓰세요.",
+            "3) 조회 결과의 text만 인용하세요. 데이터에 없으면 [확인 필요]로 남기고 창작하지 마세요.",
+            "4) 활동은 ~하기 개조식으로 쓰고, 교사:/학생: 문답 대본을 넣지 마세요.",
+            "5) deep_lesson_validate로 검증한 뒤 deep_lesson_render_hwpx로 HWPX를 만드세요.",
+            `요청: ${topic}`,
+            "출력 전에 학교 교육과정 대조·교사 검토가 필요하다는 문장을 남기세요.",
+          ].join("\n"),
         },
       },
     ],

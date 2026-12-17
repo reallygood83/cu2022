@@ -8,7 +8,7 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio-blue)](https://modelcontextprotocol.io)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-green)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0-informational)](package.json)
+[![Version](https://img.shields.io/badge/version-1.4.0-informational)](package.json)
 
 | | |
 |--|--|
@@ -93,7 +93,7 @@ claude mcp add cu2022-mcp -- node /absolute/path/to/2022CU-kr0-mcp/dist/index.js
 
 ---
 
-## 도구 (11)
+## 도구 (14)
 
 | Tool | 용도 |
 |------|------|
@@ -108,9 +108,14 @@ claude mcp add cu2022-mcp -- node /absolute/path/to/2022CU-kr0-mcp/dist/index.js
 | `assessment_scaffold` | 형성·총괄 평가 골격 |
 | `parent_notice_draft` | 학부모 안내문 초안 (안심 문체) |
 | `unit_map` | 영역 클러스터 단원 지도 |
+| `deep_lesson_lookup` | 별책 추출 데이터의 핵심 아이디어·내용 요소·성취기준·해설 조회 |
+| `deep_lesson_validate` | 깊이있는 수업 JSON 검증 (허용 코드·문답 차단·`[확인 필요]`) |
+| `deep_lesson_render_hwpx` | 깊이있는 수업 JSON → HWPX (`lesson`/`unit`, `teal`/`purple`/`mono`) |
 
 **Resource:** `curriculum://meta`  
-**Prompts:** `teacher_lesson_design`, `teacher_parent_notice`
+**Prompts:** `teacher_lesson_design`, `teacher_parent_notice`, `deep_lesson_design`
+
+깊이있는 수업 양식·입력 스키마·원저작: 아래 [깊이있는 수업](#깊이있는-수업-hwpx)과 [docs/MANUAL.md](docs/MANUAL.md).
 
 ---
 
@@ -240,10 +245,25 @@ npm run build
 - 교육과정 텍스트는 **공공 교육과정 인용·연구·수업 준비** 목적입니다.  
 - **학생 개인정보·성적을 도구/모델에 입력하지 마세요.**
 
+## 깊이있는 수업 HWPX
+
+『2022 개정 교육과정 기반 수업설계 도움자료』의 차시 지도안(`lesson`)·단원 설계안(`unit`)을 HWPX로 만듭니다. PDF/PNG 미리보기는 포함하지 않습니다.
+
+- **조회:** `deep_lesson_lookup` — `data/deep-curriculum/*.json` (코드, 또는 교과·학년·영역)
+- **검증:** `deep_lesson_validate` — 성취기준 `{code,text}` 필수, `allowedCodes` 밖 코드 차단, `교사:`/`학생:`/`T:`/`S:` 문답 차단, 빈 칸은 `[확인 필요]`
+- **렌더:** `deep_lesson_render_hwpx` — A4, 여백 좌우 15mm·상하 10mm, 맑은 고딕 10pt, 정보 표 + 3열 과정 표, `pageBreak=CELL`, 제목행 반복, 세로 병합. `style.theme`는 `teal`(기본)·`purple`·`mono`
+- **CLI:** `npx cu2022-deep render examples/deep-lesson/samples/work9_plan.json -o out.hwpx --check-only`
+
+학생 개인정보·생활기록부·나이스 자료는 넣지 않습니다. 성취기준·핵심 아이디어·내용 요소는 도구가 돌려준 문장만 씁니다.
+
+`lesson` 입력 최소 스키마: `meta.subject/topic/domain/period`, `coreIdeas[]`, `contentElements.{knowledge,skills,values}`, `standards[{code,text}]`, `methods.{checked,other}`, `intent[]`, `inquiryQuestions.{factual,conceptual,debatable}`, `assessmentTask[]`, `process[{stage,minutes,blocks[{tag,title,question,items,notes,materials,cautions}]}]`. `unit`은 `meta.target/totalPeriods`, `lifeContexts[]`, `performanceLevels[]`, `course[{periods,blocks,methods,focus}]`, 선택 `lessons[]`. 전체 표는 [docs/MANUAL.md](docs/MANUAL.md)에 있습니다.
+
 ## 라이선스
 
-- **코드:** MIT  
-- **교육과정 문구:** 공공 교육과정 출처 표기 하에 인용. 재배포 시 고시·원문 정책을 확인하세요.
+- **이 저장소의 코드:** MIT
+- **깊이있는 수업 생성 로직:** [Lily-Yu-Kor/deep-lessonplan-hwpx](https://github.com/Lily-Yu-Kor/deep-lessonplan-hwpx) MIT를 TypeScript로 이식. 저작권 고지는 `vendor/deep-lessonplan-hwpx/LICENSE`. 런타임은 `src/deep-lesson/`, 골든 비교용 원본은 `vendor/deep-lessonplan-hwpx/render.py`.
+- **교육과정 문구:** 교육부 고시 제2022-33호 공공저작물. `data/deep-curriculum/`에는 MIT가 적용되지 않습니다. 출처는 국가교육과정정보센터(NCIC) https://ncic.re.kr . 고지는 `data/deep-curriculum/NOTICE.md`.
+- 도움자료 PDF 원본은 저장소에 포함하지 않습니다.
 
 ## 링크
 
